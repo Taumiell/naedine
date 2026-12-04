@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#496cee" />
+    <title>Время суток</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./public/vendor/tone/Tone.js"></script>
+    <script type="module" src="./app.js?v=10"></script>
+  </head>
+  <body>
+    <main class="scene" id="scene" data-phase="evening">
+      <div class="sky sky--evening" aria-hidden="true"></div>
+      <div class="sky sky--night" aria-hidden="true"></div>
+      <div class="sky sky--morning" aria-hidden="true"></div>
+      <div class="sky sky--day" aria-hidden="true"></div>
+
+      <div class="sun" id="sun" aria-hidden="true">
+        <img src="./public/assets/sun.svg" alt="" draggable="false" />
+      </div>
+      <div class="moon" id="moon" aria-hidden="true">
+        <img src="./public/assets/moon.svg" alt="" draggable="false" />
+      </div>
+
+      <div class="ground ground--evening" aria-hidden="true"></div>
+      <div class="ground ground--night" aria-hidden="true"></div>
+      <div class="ground ground--morning" aria-hidden="true"></div>
+      <div class="ground ground--day" aria-hidden="true"></div>
+
+      <header class="meta">
+        <p class="meta__day" id="day-label">день — 1</p>
+        <p class="meta__phase" id="phase-label">
+          <span>время суток —</span>
+          <span id="phase-name">вечер</span>
+        </p>
+        <div class="meta__timer-group">
+          <p class="meta__timer-label">
+            <span>до смены</span>
+            <span>времени:</span>
+          </p>
+          <div class="timer" id="timer" role="img" aria-label="До смены времени осталось 20 секунд"></div>
+        </div>
+        <span class="brand" role="img" aria-label="Наедине"></span>
+      </header>
+
+      <div class="actions" role="group" aria-label="Выбор действия">
+        <button class="action" id="sleep-button" type="button">пойти спать</button>
+        <button class="action" id="stay-button" type="button">остаться</button>
+      </div>
+
+      <button class="settings-button" id="settings-button" type="button" aria-label="Настройки" aria-haspopup="dialog" aria-expanded="false">
+        <img src="./public/assets/settings-gear.svg" alt="" draggable="false" />
+      </button>
+
+      <div class="settings-dialog" id="settings-dialog" aria-hidden="true">
+        <button class="settings-dialog__backdrop" id="settings-backdrop" type="button" tabindex="-1" aria-label="Закрыть окно настроек"></button>
+        <section class="settings-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="settings-message">
+          <p class="settings-dialog__message" id="settings-message">извините, эта функция<br class="settings-dialog__desktop-break" /> еще недоступна</p>
+          <button class="settings-dialog__back" id="settings-back" type="button">назад</button>
+        </section>
+      </div>
+
+      <p class="visually-hidden" id="audio-status" role="status" aria-live="polite"></p>
+
+      <div class="dark-transition" id="dark-transition" aria-hidden="true">
+        <p class="dark-transition__message" id="sleep-message">Ты так долго не спал, что сон настиг тебя незаметно.</p>
+      </div>
+
+      <section class="intro-screen" id="intro-screen" aria-label="О проекте Наедине">
+        <div class="intro-screen__content">
+          <span class="intro-screen__brand" role="img" aria-label="Наедине"></span>
+          <div class="intro-screen__copy">
+            <p>Мы часто откладываем сон, чтобы выкроить немного времени для себя. «Наедине» — о таких моментах и о том, как проходит день, пока мы остаёмся наедине с собой.</p>
+            <p>У каждого времени свой характер, а с каждым новым днём его мелодия немного меняется: она остаётся знакомой, но никогда не повторяется в точности.</p>
+            <p class="intro-screen__eyebrow">управление</p>
+            <p><strong>«Остаться»</strong> — пожертвовать сном и продлить момент для себя. Это можно выбрать трижды. Потом усталость возьмёт верх: ты случайно уснёшь, проспишь утро и проснёшься уже днём.</p>
+            <p><strong>«Пойти спать»</strong> — заснуть раньше и пропустить одно время суток.</p>
+          </div>
+          <button class="intro-screen__start" id="intro-start" type="button">начать</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
