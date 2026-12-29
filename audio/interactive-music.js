@@ -1,5 +1,5 @@
-import { arrangeSky } from './sky-arranger.js?v=12';
-import { GenerativeMusic } from './music-engine.js?v=9';
+import { arrangeSky } from './sky-arranger.js?v=16';
+import { GenerativeMusic } from './music-engine.js?v=16';
 
 const Tone = window.Tone;
 export const VOICES = { pulse: 'Ритм', bass: 'Бас', pad: 'Аккордовый фон', lead: 'Мелодия', accent: 'Акценты', neon: 'Неоновый голос' };

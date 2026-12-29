@@ -1,4 +1,4 @@
-import { VOICES } from './audio/interactive-music.js?v=12';
+import { VOICES } from './audio/interactive-music.js?v=16';
 
 export function setupInteractions({ scene, music, sun, moon, phaseDurations, canInteract, durationChanged }) {
   const field = document.querySelector('#star-field');
@@ -137,7 +137,7 @@ export function setupInteractions({ scene, music, sun, moon, phaseDurations, can
     for (const [key,label,min,max,step,unit] of specifications) {
       if (id === 'pulse' && ['delay','attack'].includes(key) || id === 'pad' && key === 'delay') continue;
       const row = document.createElement('label'); row.className = 'setting';
-      row.innerHTML = `<span>${label} <output>${values[key]}${unit}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${values[key]}">`;
+      row.innerHTML = `<span>${label} <output>${values[key]}${unit}</output></span><input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${values[key]}">`;
       row.querySelector('input').addEventListener('input', e => { const value = Number(e.target.value); row.querySelector('output').value = `${value}${unit}`; music.setVoice(id, key, value); }); holder.append(row);
     }
   }

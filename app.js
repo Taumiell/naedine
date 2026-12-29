@@ -1,5 +1,5 @@
-import { InteractiveMusic } from "./audio/interactive-music.js?v=12";
-import { setupInteractions } from "./interactions.js?v=15";
+import { InteractiveMusic } from "./audio/interactive-music.js?v=16";
+import { setupInteractions } from "./interactions.js?v=16";
 
 const PHASES = [
   { id: "evening", label: "вечер" },
