@@ -536,3 +536,85 @@ button { font: inherit; }
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Interactive edition: keep the original scene and add a restrained playing layer. */
+.sun, .moon { border: 0; touch-action: none; cursor: grab; }
+.scene.is-started .sun, .scene.is-started .moon { pointer-events: auto; }
+.sun:active, .moon:active { cursor: grabbing; }
+.sun img, .moon img { pointer-events: none; }
+.sun:focus-visible, .moon:focus-visible { outline: 2px dashed white; outline-offset: 6px; border-radius: 50%; }
+.sun.is-returning, .moon.is-returning { transition: left 1.2s ease, top 1.2s ease; }
+.scene[data-phase="night"] .sun, .scene:not([data-phase="night"]) .moon { pointer-events: none; visibility: hidden; }
+.star-field { position: absolute; z-index: 4; inset: 0; pointer-events: none; transition: opacity .4s; }
+.music-star { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: white; font: 28px Georgia, serif; cursor: grab; pointer-events: auto; touch-action: none; filter: drop-shadow(0 0 3px currentColor); }
+.music-star[data-instrument="bell"] { color: #ffeda6; }
+.music-star[data-instrument="drum"] { color: #c4e7ff; }
+.scene[data-phase="day"] .music-star { color: #556aba; }
+.music-star:focus-visible { outline: 1px solid currentColor; border-radius: 50%; }
+.sky-tools { position: absolute; z-index: 6; left: 20px; bottom: 26px; display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.sky-tools button, .small-button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; padding: 10px 12px; cursor: pointer; }
+.sky-tools button:disabled { opacity: .4; cursor: default; }
+.sky-tools span { opacity: .65; }
+.sky-hint { position: absolute; z-index: 5; top: 16%; left: 50%; transform: translateX(-50%); margin: 0; width: min(660px, 85%); text-align: center; font-size: 12px; line-height: 1.6; opacity: .7; pointer-events: none; }
+.scene[data-phase="day"] .sky-tools, .scene[data-phase="day"] .sky-hint { color: #556aba; }
+.action[data-count]::after { content: ' · ' attr(data-count) '/3'; font-size: .55em; }
+.settings-dialog__panel { width: min(720px, calc(100vw - 32px)); min-height: 0; max-height: 88svh; overflow-y: auto; align-items: stretch; gap: 22px; padding: clamp(22px, 4vw, 40px); text-align: left; background: #fdfaf3; }
+.settings-dialog__panel h1 { margin: 0; font-size: 26px; font-weight: 400; }
+.settings-dialog__backdrop { background: rgb(10 5 35 / 28%); }
+.settings-dialog__back { align-self: flex-start; }
+.settings-tabs { display: flex; gap: 20px; border-bottom: 1px solid #d5cfcc; }
+.settings-tabs button { font: inherit; font-size: 13px; padding: 10px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #817978; cursor: pointer; }
+.settings-tabs button[aria-selected="true"] { color: #373232; border-bottom-color: #373232; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.settings-section[hidden] { display: none; }
+.setting { display: flex; flex-direction: column; gap: 10px; margin-block: 0 22px; font-size: 13px; line-height: 1.5; }
+.setting input[type="range"] { width: 100%; accent-color: #7564ac; }
+.setting input[type="number"], .setting select { font: inherit; border: 1px solid #bcb4b1; background: transparent; color: #373232; padding: 8px; max-width: 100%; }
+.setting input[type="number"] { width: 90px; }
+.setting output { color: #817978; float: right; }
+.setting.voice-toggle { flex-direction: row; justify-content: space-between; grid-column: 1 / -1; }
+.setting input[type="checkbox"] { accent-color: #7564ac; width: 20px; height: 20px; }
+.settings-note { font-size: 12px; line-height: 1.7; color: #817978; margin: 0 0 20px; }
+.intro-screen__copy { bottom: 23%; font-size: clamp(16px, 2vw, 22px); }
+@media (max-width: 700px) {
+  .scene { min-height: 0; }
+  .actions { bottom: max(72px, calc(env(safe-area-inset-bottom) + 60px)); }
+  .sky-tools { left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); font-size: 11px; }
+  .sky-hint { top: 23%; font-size: 10px; width: 90%; }
+  .settings-grid { gap: 12px; }
+  .setting { font-size: 12px; }
+  .settings-dialog__panel { gap: 16px; max-height: 90svh; }
+  .intro-screen__copy { font-size: clamp(13px, 3.7vw, 16px); bottom: 22%; }
+}
+@media (max-width: 380px) { .settings-grid { grid-template-columns: 1fr; } }
+
+.sleep-toast {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  bottom: calc(max(env(safe-area-inset-bottom), clamp(16px, 3.58696vh, 33px)) + clamp(48px, 8.4783vh, 78px) + 18px);
+  width: max-content;
+  max-width: min(540px, calc(100vw - 32px));
+  margin: 0;
+  padding: 14px 20px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 12px;
+  background: rgb(24 18 45 / 65%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.sleep-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 700px) {
+  .sleep-toast {
+    bottom: calc(max(72px, calc(env(safe-area-inset-bottom) + 60px)) + 66px);
+    padding: 12px 16px;
+  }
+}

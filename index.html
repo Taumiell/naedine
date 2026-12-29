@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#496cee" />
-    <title>Время суток</title>
+    <title>Наедине — интерактивная версия</title>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./public/vendor/tone/Tone.js"></script>
-    <script type="module" src="./app.js?v=10"></script>
+    <script type="module" src="./app.js?v=15"></script>
   </head>
   <body>
     <main class="scene" id="scene" data-phase="evening">
@@ -16,10 +16,10 @@
       <div class="sky sky--morning" aria-hidden="true"></div>
       <div class="sky sky--day" aria-hidden="true"></div>
 
-      <div class="sun" id="sun" aria-hidden="true">
+      <div class="sun" id="sun" role="slider" tabindex="0" aria-label="Солнце: меняйте ритм и регистр стрелками" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <img src="./public/assets/sun.svg" alt="" draggable="false" />
       </div>
-      <div class="moon" id="moon" aria-hidden="true">
+      <div class="moon" id="moon" role="slider" tabindex="0" aria-label="Луна: меняйте ритм и регистр стрелками" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <img src="./public/assets/moon.svg" alt="" draggable="false" />
       </div>
 
@@ -28,6 +28,7 @@
       <div class="ground ground--morning" aria-hidden="true"></div>
       <div class="ground ground--day" aria-hidden="true"></div>
 
+      <div class="star-field" id="star-field" aria-label="Музыкальные звёзды"></div>
       <header class="meta">
         <p class="meta__day" id="day-label">день — 1</p>
         <p class="meta__phase" id="phase-label">
@@ -44,6 +45,8 @@
         <span class="brand" role="img" aria-label="Наедине"></span>
       </header>
 
+      <div class="sky-tools"><button id="clear-sky" type="button">очистить небо</button><span id="star-count">0 / 7</span></div>
+      <p class="sky-hint" id="sky-hint">Нажми на небо — оставь звезду. Потяни светило — измени музыку.</p>
       <div class="actions" role="group" aria-label="Выбор действия">
         <button class="action" id="sleep-button" type="button">пойти спать</button>
         <button class="action" id="stay-button" type="button">остаться</button>
@@ -56,11 +59,29 @@
       <div class="settings-dialog" id="settings-dialog" aria-hidden="true">
         <button class="settings-dialog__backdrop" id="settings-backdrop" type="button" tabindex="-1" aria-label="Закрыть окно настроек"></button>
         <section class="settings-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="settings-message">
-          <p class="settings-dialog__message" id="settings-message">извините, эта функция<br class="settings-dialog__desktop-break" /> еще недоступна</p>
+          <h1 id="settings-message" tabindex="-1">настройки</h1>
+          <div class="settings-tabs" role="tablist" aria-label="Разделы настроек">
+            <button type="button" role="tab" aria-selected="true" data-tab="time">время и звёзды</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="voices">голоса</button>
+          </div>
+          <div id="settings-time" class="settings-section" role="tabpanel">
+            <p class="settings-note">Длительность каждого времени суток. Изменения сохраняются в этой сессии.</p>
+            <div id="duration-controls" class="settings-grid"></div>
+            <label class="setting">Звук новых звёзд<select id="star-instrument"><option value="keys">мягкие клавиши</option><option value="bell">колокольчики</option><option value="drum">перкуссия</option></select></label>
+            <label class="setting">Громкость звёзд<input id="star-level" type="range" min="-30" max="0" step="1" value="-8"></label>
+            <p class="settings-note">Выше — выше звук. Слева направо — порядок в такте. Перетащи звезду; нажми повторно, чтобы удалить. Не больше семи звёзд.</p>
+          </div>
+          <div id="settings-voices" class="settings-section" role="tabpanel" hidden>
+            <label class="setting">Голос<select id="voice-select"></select></label>
+            <div id="voice-controls" class="settings-grid"></div>
+            <button id="reset-voice" class="small-button" type="button">сбросить настройки голоса</button>
+            <p class="settings-note">Настройки применяются поверх характера времени суток. «Неоновый» голос звучит только вечером.</p>
+          </div>
           <button class="settings-dialog__back" id="settings-back" type="button">назад</button>
         </section>
       </div>
 
+      <p class="sleep-toast" id="sleep-toast" role="status" aria-live="polite" aria-atomic="true"></p>
       <p class="visually-hidden" id="audio-status" role="status" aria-live="polite"></p>
 
       <div class="dark-transition" id="dark-transition" aria-hidden="true">
@@ -73,8 +94,9 @@
           <div class="intro-screen__copy">
             <p>Мы часто откладываем сон, чтобы выкроить немного времени для себя. «Наедине» — о таких моментах и о том, как проходит день, пока мы остаёмся наедине с собой.</p>
             <p>У каждого времени свой характер, а с каждым новым днём его мелодия немного меняется: она остаётся знакомой, но никогда не повторяется в точности.</p>
-            <p class="intro-screen__eyebrow">управление</p>
-            <p><strong>«Остаться»</strong> — пожертвовать сном и продлить момент для себя. Это можно выбрать трижды. Потом усталость возьмёт верх: ты случайно уснёшь, проспишь утро и проснёшься уже днём.</p>
+            <p class="intro-screen__eyebrow">управление</p><p>Нажимай на небо, чтобы создавать музыкальные звёзды. Двигай их, меняя ноты и ритм. Перетаскивай солнце или луну, чтобы менять характер музыки. Начать заново можно кнопкой «очистить небо».</p>
+            <p><strong>«Остаться»</strong> — пожертвовать сном и продлить момент для себя. Это можно выбрать трижды. Потом усталость возьмёт верх: ты случайно уснёшь, пропустишь следующий период и проснёшься в другом времени суток.</p>
+            <p>После трёх периодов подряд без сна ты автоматически засыпаешь, даже если ничего не нажимаешь.</p>
             <p><strong>«Пойти спать»</strong> — заснуть раньше и пропустить одно время суток.</p>
           </div>
           <button class="intro-screen__start" id="intro-start" type="button">начать</button>
